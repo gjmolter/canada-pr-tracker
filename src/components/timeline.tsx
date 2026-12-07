@@ -104,6 +104,16 @@ function buildJourneyStretches(trips: Trip[], fromDate: Date, toDate: Date): Jou
   return merged;
 }
 
+function journeyStartDays(stretches: JourneyStretch[]): number[] {
+  const offsets: number[] = [];
+  let days = 0;
+  for (const stretch of stretches) {
+    offsets.push(days);
+    days += stretch.days;
+  }
+  return offsets;
+}
+
 export function JourneyRail({ trips, fromDate, toDate }: { trips: Trip[]; fromDate: Date; toDate: Date }) {
   const stretches = buildJourneyStretches(trips, fromDate, toDate);
   const totalDays = stretches.reduce((sum, stretch) => sum + stretch.days, 0);
@@ -113,7 +123,7 @@ export function JourneyRail({ trips, fromDate, toDate }: { trips: Trip[]; fromDa
 
   const safeActiveIndex = Math.min(activeIndex, stretches.length - 1);
   const active = stretches[safeActiveIndex];
-  let runningDays = 0;
+  const startDays = journeyStartDays(stretches);
 
   return (
     <div className="py-2">
@@ -127,8 +137,7 @@ export function JourneyRail({ trips, fromDate, toDate }: { trips: Trip[]; fromDa
 
             {stretches.map((stretch, index) => {
               const widthPct = (stretch.days / totalDays) * 100;
-              const startPct = (runningDays / totalDays) * 100;
-              runningDays += stretch.days;
+              const startPct = (startDays[index] / totalDays) * 100;
               const centerPct = startPct + widthPct / 2;
               const isCanada = stretch.kind === "canada";
               const isActive = index === safeActiveIndex;

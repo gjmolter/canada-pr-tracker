@@ -21,22 +21,13 @@ const defaultForm = {
 };
 
 export function TravelModal({ open, onClose, initial, onSave }: TravelModalProps) {
-  const [form, setForm] = useState(defaultForm);
+  const [form, setForm] = useState(() => initial ? {
+    departureDate: initial.departureDate,
+    returnDate: initial.returnDate,
+    abroadPrTreatment: initial.abroadPrTreatment,
+  } : defaultForm);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    if (initial) {
-      setForm({
-        departureDate: initial.departureDate,
-        returnDate: initial.returnDate,
-        abroadPrTreatment: initial.abroadPrTreatment,
-      });
-    } else {
-      setForm(defaultForm);
-    }
-  }, [open, initial]);
 
   useEffect(() => {
     if (!open) return;

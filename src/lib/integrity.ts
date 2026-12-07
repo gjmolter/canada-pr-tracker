@@ -18,7 +18,6 @@ function isoValid(s: string): boolean {
 export function runIntegrityChecks(profile: TrackerProfile, trips: Trip[]): IntegrityMessage[] {
   const msgs: IntegrityMessage[] = [];
   const arrival = parseDate(profile.arrivalDate);
-  const pr = profile.prDate ? parseDate(profile.prDate) : null;
 
   if (profile.arrivalDate && !isoValid(profile.arrivalDate)) {
     msgs.push({

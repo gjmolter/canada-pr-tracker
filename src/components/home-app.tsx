@@ -303,7 +303,8 @@ export function HomeApp() {
         </div>
       </main>
 
-      <TravelModal
+      {modalOpen && <TravelModal
+        key={editing?.id ?? "new-trip"}
         open={modalOpen}
         onClose={() => {
           setModalOpen(false);
@@ -314,7 +315,7 @@ export function HomeApp() {
           if (editing) updateTrip(editing.id, payload);
           else addTrip(payload);
         }}
-      />
+      />}
 
       <HowItWorksModal open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
 

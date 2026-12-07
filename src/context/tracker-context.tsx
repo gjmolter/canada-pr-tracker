@@ -12,6 +12,7 @@ import {
 import type { TrackerProfile, TrackerState, Trip } from "@/lib/types";
 import { DEFAULT_PROFILE } from "@/lib/types";
 import { clearState, loadState, saveState } from "@/lib/storage";
+import { useHydrated } from "@/lib/use-hydrated";
 
 const PERSIST_DEBOUNCE_MS = 500;
 
@@ -34,16 +35,13 @@ const emptyState: TrackerState = {
 };
 
 export function TrackerProvider({ children }: { children: React.ReactNode }) {
-  const [hydrated, setHydrated] = useState(false);
-  const [state, setState] = useState<TrackerState>(emptyState);
+  const hydrated = useHydrated();
+  const [state, setState] = useState<TrackerState>(() => loadState() ?? emptyState);
   const stateRef = useRef(state);
-  stateRef.current = state;
 
   useEffect(() => {
-    const loaded = loadState();
-    if (loaded) setState(loaded);
-    setHydrated(true);
-  }, []);
+    stateRef.current = state;
+  }, [state]);
 
   const persistTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined

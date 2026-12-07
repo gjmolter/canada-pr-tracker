@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { UserRound } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useTracker } from "@/context/tracker-context";
@@ -29,18 +29,12 @@ export function ProfileReferenceCard({ asOfIso, onAsOfIsoChange }: ProfileRefere
   const arrivalFieldId = useId();
   const prGrantedFieldId = useId();
 
-  const [refDate, setRefDate] = useState(asOfIso);
-  const [arrival, setArrival] = useState(profile.arrivalDate);
-  const [prDate, setPrDate] = useState(profile.prDate ?? "");
-
-  useEffect(() => {
-    setRefDate(asOfIso);
-  }, [asOfIso]);
-
-  useEffect(() => {
-    setArrival(profile.arrivalDate);
-    setPrDate(profile.prDate ?? "");
-  }, [profile.arrivalDate, profile.prDate]);
+  const [referenceDraft, setReferenceDraft] = useState({ source: asOfIso, value: asOfIso });
+  const [profileDraft, setProfileDraft] = useState({ source: profile, value: profile });
+  const refDate = referenceDraft.source === asOfIso ? referenceDraft.value : asOfIso;
+  const draftProfile = profileDraft.source === profile ? profileDraft.value : profile;
+  const arrival = draftProfile.arrivalDate;
+  const prDate = draftProfile.prDate ?? "";
 
   const commitReference = () => {
     if (refDate !== asOfIso) onAsOfIsoChange(refDate);
@@ -73,7 +67,7 @@ export function ProfileReferenceCard({ asOfIso, onAsOfIsoChange }: ProfileRefere
             type="date"
             className="input-bento w-full"
             value={refDate}
-            onChange={(e) => setRefDate(e.target.value)}
+            onChange={(e) => setReferenceDraft({ source: asOfIso, value: e.target.value })}
             onBlur={commitReference}
           />
           <p className="text-xs font-medium leading-snug text-(--color-muted-ink) dark:text-stone-500">
@@ -88,7 +82,7 @@ export function ProfileReferenceCard({ asOfIso, onAsOfIsoChange }: ProfileRefere
             type="date"
             className="input-bento w-full"
             value={arrival}
-            onChange={(e) => setArrival(e.target.value)}
+            onChange={(e) => setProfileDraft({ source: profile, value: { ...draftProfile, arrivalDate: e.target.value } })}
             onBlur={commitProfile}
             required
           />
@@ -104,7 +98,7 @@ export function ProfileReferenceCard({ asOfIso, onAsOfIsoChange }: ProfileRefere
             type="date"
             className="input-bento w-full"
             value={prDate}
-            onChange={(e) => setPrDate(e.target.value)}
+            onChange={(e) => setProfileDraft({ source: profile, value: { ...draftProfile, prDate: e.target.value || null } })}
             onBlur={commitProfile}
             required
           />
